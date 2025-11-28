@@ -1,0 +1,294 @@
+<div class="instructor-container">
+  <div class="background-decoration">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+  </div>
+
+  <header class="header">
+    <img src="assets/logowhite.png" (click)="navigateTo('/painel-instrutor')" alt="Logotipo INOVE" class="logo">
+    <h1 class="page-title">Painel do Instrutor</h1>
+    <button class="btn-logout" (click)="logout()">
+      <span class="material-icons">logout</span>
+      <span>Sair</span>
+    </button>
+  </header>
+
+  <div class="content">
+    <aside class="side-menu">
+      <div class="instructor-profile">
+        <h3>{{ instrutor.name || 'Instrutor' }}</h3>
+        <p class="profile-role">Instrutor</p>
+      </div>
+
+      <ul class="menu-list">
+        <li (click)="changeTab('cursos')" [class.active]="activeTab === 'cursos'">
+          <span class="material-icons">school</span>
+          <span>Meus Cursos</span>
+        </li>
+        <li (click)="changeTab('dadosInstrutor')" [class.active]="activeTab === 'dadosInstrutor'">
+          <span class="material-icons">person</span>
+          <span>Meus Dados</span>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div *ngIf="activeTab === 'cursos'" class="tab-content">
+        <div class="content-header">
+          <h1>
+            <span class="material-icons">school</span>
+            Meus Cursos
+          </h1>
+          <p class="subtitle">Gerencie os cursos que você ministra</p>
+        </div>
+
+        <div *ngIf="cursos.length === 0" class="empty-state">
+          <span class="material-icons empty-icon">auto_stories</span>
+          <h3>Nenhum curso encontrado</h3>
+          <p>Você ainda não possui cursos cadastrados.</p>
+        </div>
+
+        <div class="courses-grid" *ngIf="cursos.length > 0">
+          <div class="course-card" *ngFor="let curso of cursos">
+            <div class="course-card-header">
+              <div class="course-image-container">
+                <img [src]="curso.imageUrl || 'assets/placeholder.png'" alt="{{ curso.name }}" class="course-thumbnail">
+              </div>
+              <h3>{{ curso.name }}</h3>
+            </div>
+
+            <div class="course-card-body">
+              <p class="course-description">{{ curso.description }}</p>
+            </div>
+
+            <div class="course-card-actions">
+              <button class="btn-action btn-edit" (click)="openUpdateCourseModal(curso)">
+                <span class="material-icons">edit</span>
+                <span>Editar</span>
+              </button>
+              <button class="btn-action btn-sections" (click)="createSections(curso)">
+                <span class="material-icons">view_list</span>
+                <span>Seções</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'dadosInstrutor'" class="tab-content">
+        <div class="content-header">
+          <h1>
+            <span class="material-icons">badge</span>
+            Meus Dados
+          </h1>
+          <p class="subtitle">Visualize e edite suas informações pessoais</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-row">
+            <div class="info-label">
+              <span class="material-icons">person</span>
+              <span>Nome</span>
+            </div>
+            <div class="info-value">{{ instrutor.name }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">
+              <span class="material-icons">email</span>
+              <span>Email</span>
+            </div>
+            <div class="info-value">{{ instrutor.email }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">
+              <span class="material-icons">credit_card</span>
+              <span>CPF</span>
+            </div>
+            <div class="info-value">{{ instrutor.cpf | mask: '000.000.000-00' }}</div>
+          </div>
+
+          <div class="info-card-actions">
+            <button class="btn-action btn-edit" (click)="editInstructor()">
+              <span class="material-icons">edit</span>
+              <span>Editar Dados</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Atualizar Curso -->
+  <div class="modal-overlay" *ngIf="showUpdateCourseModal" (click)="closeUpdateCourseModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          <span class="material-icons">edit</span>
+          Atualizar Curso
+        </h2>
+        <button class="close-btn" (click)="closeUpdateCourseModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <form class="modal-form" [formGroup]="editCourseForm" (ngSubmit)="updateCourse()">
+        <div class="modal-body">
+          <div class="input-group" [class.error]="isFieldInvalid('name', 'course')">
+            <span class="material-icons input-icon">title</span>
+            <input
+              class="input-field"
+              type="text"
+              formControlName="name"
+              placeholder="Nome do Curso"
+              [class.invalid]="isFieldInvalid('name', 'course')" />
+            <small class="error-message" *ngIf="isFieldInvalid('name', 'course')">
+              {{ getErrorMessage('name', 'course') }}
+            </small>
+          </div>
+
+          <div class="input-group textarea-group" [class.error]="isFieldInvalid('description', 'course')">
+            <span class="material-icons input-icon">description</span>
+            <textarea
+              class="input-field"
+              formControlName="description"
+              placeholder="Descrição do curso"
+              rows="4"
+              maxlength="255"
+              [class.invalid]="isFieldInvalid('description', 'course')"></textarea>
+            <small class="char-counter">{{ editCourseForm.get('description')?.value?.length || 0 }}/255 caracteres</small>
+            <small class="error-message" *ngIf="isFieldInvalid('description', 'course')">
+              {{ getErrorMessage('description', 'course') }}
+            </small>
+          </div>
+
+          <div class="upload-section">
+            <label for="courseImage" class="upload-label">
+              <span class="material-icons">image</span>
+              <span>Selecionar imagem do curso</span>
+            </label>
+            <input id="courseImage" type="file" accept="image/*" (change)="handleImageUpload($event)" />
+            <small class="upload-help">PNG, JPG até 5MB. Melhor proporção 16:9.</small>
+          </div>
+
+          <div class="image-preview" *ngIf="cursoEdit.imageUrl || isLoadingImage">
+            <p class="preview-title"><span class="material-icons">photo</span> Pré-visualização:</p>
+            <div *ngIf="isLoadingImage" class="loading-image">
+              <div class="spinner"></div>
+              <p>Carregando imagem...</p>
+            </div>
+            <img *ngIf="!isLoadingImage && cursoEdit.imageUrl" [src]="cursoEdit.imageUrl" alt="Imagem do Curso" />
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="submit" class="btn-modal-save" [disabled]="isLoading || editCourseForm.invalid">
+            <span class="material-icons">save</span>
+            Salvar
+          </button>
+          <button type="button" class="btn-modal-cancel" (click)="closeUpdateCourseModal()">
+            <span class="material-icons">cancel</span>
+            Cancelar
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Editar Instrutor -->
+  <div class="modal-overlay" *ngIf="showEditInstructorModal" (click)="closeEditInstructorModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          <span class="material-icons">edit</span>
+          Editar Dados
+        </h2>
+        <button class="close-btn" (click)="closeEditInstructorModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <form class="modal-form" [formGroup]="editInstructorForm" (ngSubmit)="updateInstructor()">
+        <div class="modal-body">
+          <div class="input-group" [class.error]="isFieldInvalid('name', 'instructor')">
+            <span class="material-icons input-icon">person</span>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="Nome completo"
+              class="input-field"
+              [class.invalid]="isFieldInvalid('name', 'instructor')" />
+            <small class="error-message" *ngIf="isFieldInvalid('name', 'instructor')">
+              {{ getErrorMessage('name', 'instructor') }}
+            </small>
+          </div>
+
+          <div class="input-group" [class.error]="isFieldInvalid('email', 'instructor')">
+            <span class="material-icons input-icon">email</span>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="E-mail"
+              class="input-field"
+              [class.invalid]="isFieldInvalid('email', 'instructor')" />
+            <small class="error-message" *ngIf="isFieldInvalid('email', 'instructor')">
+              {{ getErrorMessage('email', 'instructor') }}
+            </small>
+          </div>
+
+          <div class="input-group" [class.error]="isFieldInvalid('cpf', 'instructor')">
+            <span class="material-icons input-icon">credit_card</span>
+            <input
+              type="text"
+              formControlName="cpf"
+              cpfMask
+              placeholder="CPF"
+              class="input-field"
+              [class.invalid]="isFieldInvalid('cpf', 'instructor')" />
+            <small class="error-message" *ngIf="isFieldInvalid('cpf', 'instructor')">
+              {{ getErrorMessage('cpf', 'instructor') }}
+            </small>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="submit" class="btn-modal-save" [disabled]="editInstructorForm.invalid">
+            <span class="material-icons">save</span>
+            Salvar
+          </button>
+          <button type="button" class="btn-modal-cancel" (click)="closeEditInstructorModal()">
+            <span class="material-icons">cancel</span>
+            Cancelar
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação -->
+  <div class="modal-overlay" *ngIf="showConfirmModal" (click)="cancelConfirmation()">
+    <div class="modal confirm-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="confirm-icon" [ngClass]="confirmationType">
+          <span class="material-icons">{{ confirmationType === 'delete' ? 'warning' : 'logout' }}</span>
+        </div>
+      </div>
+
+      <div class="confirm-content">
+        <h2>{{ confirmationTitle }}</h2>
+        <p>{{ confirmationMessage }}</p>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelConfirmation()">
+          <span class="material-icons">close</span>
+          <span>Cancelar</span>
+        </button>
+        <button class="btn-confirm" [ngClass]="confirmationType" (click)="confirmAction()">
+          <span class="material-icons">{{ confirmationType === 'delete' ? 'delete_forever' : 'logout' }}</span>
+          <span>{{ confirmationType === 'delete' ? 'Remover' : 'Sair' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

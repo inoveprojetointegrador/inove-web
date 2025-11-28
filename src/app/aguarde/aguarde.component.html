@@ -1,0 +1,31 @@
+<body>
+    <header class="header">
+        <img (click)="navigateTo('/inicial')" src="assets/logowhite.png" alt="Logotipo INOVE" class="logo">
+    </header>
+
+    <div class="background-decoration">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <section class="confirmation-container">
+        <div class="confirmation-box">
+            <div class="success-animation">
+                <div class="checkmark-circle">
+                    <span class="material-icons checkmark">check_circle</span>
+                </div>
+            </div>
+
+            <div class="confirmation-content">
+                <h1>Aguarde!</h1>
+                <p class="message">Sua solicitação foi enviada com sucesso!</p>
+                <p class="sub-message">Entraremos em contato pelo e-mail em breve. Agradecemos pela sua atenção!</p>
+            </div>
+
+            <button class="back-btn-primary" (click)="navigateTo('/inicial')">
+                <span>Voltar ao Início</span>
+            </button>
+        </div>
+    </section>
+</body>

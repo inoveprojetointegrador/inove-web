@@ -1,0 +1,106 @@
+<body>
+    <div class="background-decoration">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <header class="header">
+        <button class="back-btn" (click)="navigateTo('/cursos')">
+            <span class="material-icons">arrow_back</span>
+            <span class="back-text">Voltar</span>
+        </button>
+        <img src="assets/logowhite.png" (click)="navigateToLogo()" alt="Logotipo INOVE" class="logo">
+        <button class="profile-btn" (click)="navigateTo('/perfil-usuario')">
+            <span class="material-icons">person</span>
+            <span>Perfil</span>
+        </button>
+    </header>
+
+    <main class="main-content">
+        <section class="course-hero">
+            <div class="hero-content">
+                <div class="course-badge">
+                    <span class="material-icons">school</span>
+                    Curso
+                </div>
+                <h1 class="course-title">{{ course?.name }}</h1>
+                <div class="course-meta">
+                    <div class="meta-item">
+                        <span class="material-icons">person</span>
+                        <span *ngFor="let instructor of course?.instructors; let last = last">
+                            {{ instructor.name }}{{ last ? '' : ', ' }}
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="material-icons">calendar_today</span>
+                        {{ course?.creationDate | date: 'dd/MM/yyyy' }}
+                    </div>
+                    <div class="meta-item">
+                        <span class="material-icons">update</span>
+                        {{ course?.lastUpdateDate | date: 'dd/MM/yyyy' }}
+                    </div>
+                </div>
+                <button class="btn-subscribe" (click)="subscribeAndNavigate()">
+                    <span class="material-icons">{{ isEnrolled ? 'play_arrow' : 'play_circle' }}</span>
+                    {{ isEnrolled ? 'Continuar' : 'Inscreva-se Agora' }}
+                </button>
+            </div>
+        </section>
+
+        <section class="course-details-container">
+            <div class="about-course-section">
+                <div class="course-image-wrapper">
+                    <img [src]="courseImageUrl" [alt]="course?.name" class="course-thumbnail">
+                </div>
+
+                <div class="details-card">
+                    <div class="card-header">
+                        <span class="material-icons header-icon">description</span>
+                        <h2>Sobre o Curso</h2>
+                    </div>
+                    <div class="card-content">
+                        <p class="course-description">{{ course?.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comments-card" *ngIf="course && course.feedBacks && course.feedBacks.length > 0">
+                <div class="card-header">
+                    <span class="material-icons header-icon">chat_bubble</span>
+                    <h2>Feedbacks</h2>
+                    <span class="comments-count">({{ course.feedBacks.length }})</span>
+                </div>
+                <div class="card-content">
+                    <div class="comment" *ngFor="let feedback of course.feedBacks; let i = index"
+                         [style.animation-delay]="(i * 0.1) + 's'">
+                        <div class="comment-header">
+                            <div class="comment-avatar">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <div class="comment-info">
+                                <p class="comment-user">{{ feedback.student.name }}</p>
+                                <p class="comment-date">Aluno</p>
+                            </div>
+                        </div>
+                        <p class="comment-text">{{ feedback.comment }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comments-card" *ngIf="!course || !course.feedBacks || course.feedBacks.length === 0">
+                <div class="card-header">
+                    <span class="material-icons header-icon">chat_bubble</span>
+                    <h2>Feedbacks</h2>
+                </div>
+                <div class="card-content">
+                    <div class="empty-state">
+                        <span class="material-icons empty-icon">rate_review</span>
+                        <h3>Nenhum feedback ainda</h3>
+                        <p>Seja o primeiro a avaliar este curso!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
